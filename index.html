@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Descriptive Text — Recall Material</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --cream:#fdf6ee;--blush:#f2c4b0;--rose:#c97d6e;--dusty:#e8b4a0;
+  --sage:#7a9e7e;--moss:#4a6c50;--deep:#2d4a32;--fern:#5d8a62;
+  --gold:#c9a84c;--gold-light:#e8c97a;--amber:#b8932a;
+  --ink:#2a2a2a;--warm:#f7efe6;--petal:#f7ddd4;--white:#fff9f5;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#1a2e1d}
+body{font-family:'Jost',sans-serif;color:var(--ink)}
+
+/* ── STAGE ── */
+.stage{
+  width:100vw;height:100vh;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;position:relative;overflow:hidden;
+  background:radial-gradient(ellipse 120% 100% at 50% 50%,#1e3521 0%,#0f1e11 100%);
+}
+
+/* botanical SVG bg elements */
+.bg-botanical{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.leaf{position:absolute;opacity:.07;font-size:1px} /* placeholder, real ones via SVG below */
+
+/* ── SLIDE WRAPPER ── */
+.slide-wrapper{
+  position:relative;z-index:10;
+  width:min(960px,95vw);
+  height:min(580px,90vh);
+}
+
+/* ── SLIDE ── */
+.slide{
+  position:absolute;inset:0;
+  background:var(--cream);
+  border-radius:24px;
+  border:1px solid rgba(201,168,76,.3);
+  box-shadow:0 30px 80px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.05) inset;
+  overflow:hidden;
+  opacity:0;transform:translateX(60px) scale(.97);
+  transition:opacity .5s cubic-bezier(.4,0,.2,1),transform .5s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+  display:flex;flex-direction:column;
+}
+.slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:all}
+.slide.exit-left{opacity:0;transform:translateX(-60px) scale(.97)}
+
+/* slide inner decoration */
+.slide::before{
+  content:'';position:absolute;top:-80px;right:-80px;
+  width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(122,158,126,.15) 0%,transparent 70%);
+  pointer-events:none;
+}
+.slide::after{
+  content:'';position:absolute;bottom:-60px;left:-60px;
+  width:240px;height:240px;border-radius:50%;
+  background:radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 70%);
+  pointer-events:none;
+}
+
+/* ── SLIDE TYPES ── */
+
+/* --- TITLE SLIDE --- */
+.slide-title{
+  background:linear-gradient(145deg,var(--deep) 0%,var(--moss) 55%,var(--fern) 100%);
+  align-items:center;justify-content:center;text-align:center;
+}
+.slide-title::before{background:radial-gradient(circle,rgba(201,168,76,.2) 0%,transparent 65%);top:-100px;right:-100px;width:400px;height:400px}
+.slide-title .title-eyebrow{
+  display:inline-block;background:rgba(255,255,255,.12);border:1px solid rgba(201,168,76,.5);
+  color:var(--gold-light);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+  padding:.35rem 1.1rem;border-radius:50px;margin-bottom:1.4rem;
+  animation:fadeUp .6s .1s both;
+}
+.slide-title h1{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,3.4rem);
+  font-weight:600;color:#fff;line-height:1.15;margin-bottom:.8rem;
+  animation:fadeUp .6s .2s both;
+}
+.slide-title h1 em{color:var(--gold-light);font-style:italic}
+.slide-title .subtitle{
+  color:rgba(255,255,255,.65);font-size:.88rem;letter-spacing:.08em;font-weight:300;
+  animation:fadeUp .6s .3s both;
+}
+.slide-title .deco-line{
+  width:60px;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  margin:1.2rem auto;animation:fadeUp .6s .25s both;
+}
+.floral-corner{position:absolute;font-size:5rem;opacity:.18;line-height:1}
+.floral-corner.tl{top:.5rem;left:.8rem;transform:rotate(-15deg)}
+.floral-corner.br{bottom:.5rem;right:.8rem;transform:rotate(165deg)}
+.floral-corner.tr{top:.5rem;right:.8rem;transform:rotate(15deg);font-size:3.5rem}
+
+/* --- CONTENT SLIDE --- */
+.slide-content{padding:0}
+.slide-band{
+  background:linear-gradient(135deg,var(--moss),var(--fern));
+  padding:1.3rem 2rem 1.2rem;
+  display:flex;align-items:center;gap:1rem;flex-shrink:0;
+}
+.slide-band .band-num{
+  font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:300;
+  color:rgba(255,255,255,.3);line-height:1;
+}
+.slide-band .band-title{
+  font-family:'Cormorant Garamond',serif;font-size:1.5rem;font-weight:600;
+  color:#fff;line-height:1.2;
+}
+.slide-band .band-sub{font-size:.72rem;color:rgba(255,255,255,.6);letter-spacing:.1em;text-transform:uppercase;margin-top:.1rem}
+.slide-body{
+  flex:1;padding:1.4rem 2rem 1.2rem;overflow:hidden;
+  display:flex;flex-direction:column;gap:.9rem;
+}
+
+/* definition box */
+.def-box{
+  background:linear-gradient(135deg,rgba(74,108,80,.07),rgba(201,168,76,.06));
+  border-left:3px solid var(--gold);border-radius:0 12px 12px 0;
+  padding:.9rem 1.2rem;font-size:.88rem;line-height:1.75;color:#555;
+}
+.def-box strong{color:var(--moss)}
+.def-box .def-big{
+  font-family:'Cormorant Garamond',serif;font-size:1.3rem;color:var(--deep);
+  font-style:italic;font-weight:400;display:block;margin-bottom:.3rem;
+}
+
+/* point list */
+.point-list{display:flex;flex-direction:column;gap:.6rem}
+.point{
+  display:flex;align-items:flex-start;gap:.8rem;
+  background:#fff;border:1px solid rgba(201,168,76,.18);border-radius:12px;
+  padding:.75rem 1rem;font-size:.87rem;color:var(--ink);line-height:1.55;
+}
+.point-icon{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  background:linear-gradient(135deg,var(--moss),var(--sage));
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;
+}
+.point strong{color:var(--moss);display:block;margin-bottom:.1rem;font-weight:500}
+
+/* two-col */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.col-card{
+  background:#fff;border:1px solid rgba(201,168,76,.2);border-radius:14px;
+  padding:1rem 1.1rem;
+}
+.col-card .col-head{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--moss);
+  font-weight:600;margin-bottom:.5rem;display:flex;align-items:center;gap:.5rem;
+}
+.col-card ul{list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.col-card ul li{font-size:.83rem;color:#555;padding-left:.9rem;position:relative;line-height:1.5}
+.col-card ul li::before{content:'·';position:absolute;left:0;color:var(--gold);font-weight:700}
+
+/* example strip */
+.example-strip{
+  background:linear-gradient(135deg,var(--petal),var(--warm));
+  border-radius:12px;padding:.8rem 1.1rem;
+  font-size:.85rem;color:#666;line-height:1.7;
+  border:1px solid rgba(242,196,176,.4);
+}
+.example-strip .ex-label{font-size:.67rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rose);font-weight:500;margin-bottom:.2rem}
+.example-strip em{color:var(--moss);font-style:normal;font-weight:500}
+
+/* feature tags */
+.tag-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.tag{
+  padding:.35rem .9rem;border-radius:50px;font-size:.78rem;font-weight:400;
+  border:1.5px solid;display:inline-flex;align-items:center;gap:.35rem;
+}
+.tag-green{border-color:var(--sage);color:var(--moss);background:rgba(122,158,126,.08)}
+.tag-gold{border-color:var(--gold);color:var(--amber);background:rgba(201,168,76,.08)}
+.tag-rose{border-color:var(--blush);color:var(--rose);background:rgba(242,196,176,.2)}
+
+/* structure diagram */
+.struct-diagram{display:flex;gap:.8rem;align-items:stretch}
+.struct-box{
+  flex:1;border-radius:14px;padding:1rem 1.1rem;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;
+}
+.struct-box.id-box{background:linear-gradient(135deg,var(--moss),var(--fern));color:#fff}
+.struct-box.desc-box{background:linear-gradient(135deg,var(--gold),var(--amber));color:#fff}
+.struct-box .sb-icon{font-size:1.8rem}
+.struct-box .sb-name{font-family:'Cormorant Garamond',serif;font-size:1.25rem;font-weight:600}
+.struct-box .sb-desc{font-size:.78rem;opacity:.85;line-height:1.5}
+.struct-arrow{display:flex;align-items:center;font-size:1.5rem;color:var(--gold);flex-shrink:0}
+
+/* text example */
+.text-example{
+  background:#fff;border:1px solid rgba(74,108,80,.15);border-radius:14px;
+  padding:1rem 1.2rem;font-size:.83rem;line-height:1.8;color:#555;
+  position:relative;overflow:hidden;
+}
+.text-example::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,var(--moss),var(--gold));
+}
+.text-example .bracket{
+  display:inline-block;background:rgba(74,108,80,.1);color:var(--moss);
+  font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:.1rem .45rem;border-radius:4px;margin-left:.3rem;vertical-align:middle;
+}
+.text-example .bracket.gold{background:rgba(201,168,76,.15);color:var(--amber)}
+
+/* summary table */
+.sum-table{width:100%;border-collapse:collapse;font-size:.83rem}
+.sum-table th{background:linear-gradient(135deg,var(--moss),var(--fern));color:#fff;
+  padding:.6rem 1rem;text-align:left;font-weight:500;letter-spacing:.05em;font-size:.75rem;text-transform:uppercase}
+.sum-table th:first-child{border-radius:10px 0 0 0}
+.sum-table th:last-child{border-radius:0 10px 0 0}
+.sum-table td{padding:.6rem 1rem;border-bottom:1px solid rgba(201,168,76,.12);color:#555;line-height:1.5}
+.sum-table tr:last-child td{border-bottom:none}
+.sum-table tr:nth-child(even) td{background:rgba(122,158,126,.04)}
+.sum-table .td-tag{display:inline-block;background:rgba(74,108,80,.1);color:var(--moss);
+  font-size:.7rem;padding:.15rem .5rem;border-radius:4px;font-weight:500}
+
+/* ── END SLIDE ── */
+.slide-end{
+  background:linear-gradient(145deg,#2d4a32 0%,var(--moss) 60%,#7a9e7e 100%);
+  align-items:center;justify-content:center;text-align:center;
+}
+.slide-end .end-icon{font-size:3.5rem;margin-bottom:.8rem;animation:float 3s ease-in-out infinite}
+.slide-end h2{font-family:'Cormorant Garamond',serif;font-size:2.4rem;color:#fff;font-weight:600;
+  margin-bottom:.5rem;animation:fadeUp .6s .1s both}
+.slide-end p{color:rgba(255,255,255,.65);font-size:.88rem;letter-spacing:.07em;
+  animation:fadeUp .6s .2s both}
+.slide-end .gold-strip{
+  margin:1.2rem auto;padding:.6rem 2rem;
+  background:rgba(201,168,76,.2);border:1px solid rgba(201,168,76,.4);
+  border-radius:50px;color:var(--gold-light);font-size:.82rem;letter-spacing:.1em;
+  animation:fadeUp .6s .3s both}
+
+/* ── CONTROLS ── */
+.controls{
+  position:relative;z-index:20;
+  display:flex;align-items:center;gap:1.2rem;margin-top:1.4rem;
+}
+.ctrl-btn{
+  width:48px;height:48px;border-radius:50%;border:1.5px solid rgba(201,168,76,.4);
+  background:rgba(255,255,255,.06);color:rgba(255,255,255,.8);
+  font-size:1.1rem;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px);
+}
+.ctrl-btn:hover{background:rgba(201,168,76,.2);border-color:var(--gold);color:#fff;transform:scale(1.08)}
+.ctrl-btn:disabled{opacity:.25;cursor:not-allowed;transform:none}
+.slide-counter{
+  font-size:.78rem;color:rgba(255,255,255,.5);letter-spacing:.1em;
+  font-weight:300;min-width:70px;text-align:center;
+}
+.dot-track{display:flex;gap:.4rem;align-items:center}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:rgba(255,255,255,.2);transition:all .3s;cursor:pointer;
+}
+.dot.active{background:var(--gold);width:18px;border-radius:3px}
+.dot:hover{background:rgba(255,255,255,.5)}
+
+/* keyboard hint */
+.key-hint{
+  position:absolute;bottom:1.2rem;right:1.5rem;z-index:20;
+  font-size:.68rem;color:rgba(255,255,255,.25);letter-spacing:.06em;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:600px){
+  .slide-band{padding:1rem 1.2rem}
+  .slide-body{padding:1rem 1.2rem}
+  .two-col{grid-template-columns:1fr}
+  .struct-diagram{flex-direction:column}
+  .struct-arrow{transform:rotate(90deg);justify-content:center}
+  .slide-band .band-num{display:none}
+  .slide-title h1{font-size:1.9rem}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- BG botanical SVG -->
+  <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:.06;pointer-events:none;z-index:1" viewBox="0 0 960 580" preserveAspectRatio="xMidYMid slice">
+    <g fill="#7a9e7e">
+      <ellipse cx="60" cy="80" rx="35" ry="15" transform="rotate(-30 60 80)"/>
+      <ellipse cx="80" cy="60" rx="30" ry="12" transform="rotate(-50 80 60)"/>
+      <ellipse cx="40" cy="110" rx="28" ry="11" transform="rotate(-10 40 110)"/>
+      <ellipse cx="900" cy="480" rx="40" ry="16" transform="rotate(20 900 480)"/>
+      <ellipse cx="920" cy="510" rx="32" ry="13" transform="rotate(40 920 510)"/>
+      <ellipse cx="870" cy="460" rx="25" ry="10" transform="rotate(5 870 460)"/>
+      <ellipse cx="500" cy="20" rx="35" ry="12" transform="rotate(-5 500 20)"/>
+      <ellipse cx="150" cy="550" rx="30" ry="11" transform="rotate(15 150 550)"/>
+    </g>
+    <g fill="none" stroke="#c9a84c" stroke-width="1">
+      <path d="M30,200 Q60,180 50,150 Q40,120 70,100"/>
+      <path d="M910,100 Q880,130 890,160 Q900,190 870,200"/>
+      <path d="M480,560 Q500,540 490,510"/>
+    </g>
+  </svg>
+
+  <!-- SLIDE WRAPPER -->
+  <div class="slide-wrapper" id="slideWrapper">
+
+    <!-- ══ SLIDE 0 — TITLE ══ -->
+    <div class="slide slide-title active" data-index="0">
+      <div class="floral-corner tl">🌿</div>
+      <div class="floral-corner tr">🌸</div>
+      <div class="floral-corner br">🌺</div>
+      <div class="title-eyebrow">Grade XII · English · Final Exam Prep</div>
+      <div class="deco-line"></div>
+      <h1>Descriptive<br><em>Text</em></h1>
+      <div class="deco-line"></div>
+      <div class="subtitle">Recall Material &nbsp;·&nbsp; Purpose · Structure · Language Features</div>
+    </div>
+
+    <!-- ══ SLIDE 1 — What is Descriptive Text ══ -->
+    <div class="slide slide-content" data-index="1">
+      <div class="slide-band">
+        <div class="band-num">01</div>
+        <div><div class="band-title">What is Descriptive Text?</div><div class="band-sub">Definition & Purpose</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="def-box">
+          <span class="def-big">"A text that describes a specific person, place, animal, or object."</span>
+          The writer paints a clear picture using words — so the reader can <strong>vividly imagine</strong> the subject without seeing it.
+        </div>
+        <div class="point-list">
+          <div class="point">
+            <div class="point-icon">🎯</div>
+            <div><strong>Main Purpose</strong>To give detailed information so the reader can clearly imagine the object being described.</div>
+          </div>
+          <div class="point">
+            <div class="point-icon">🔍</div>
+            <div><strong>Focus</strong>Always focuses on <em>one specific object</em> — a single place, person, animal, or thing.</div>
+          </div>
+          <div class="point">
+            <div class="point-icon">📌</div>
+            <div><strong>Key Rule</strong>Uses <em>Simple Present Tense</em> and rich <em>adjectives</em> throughout.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 2 — Social Function ══ -->
+    <div class="slide slide-content" data-index="2">
+      <div class="slide-band">
+        <div class="band-num">02</div>
+        <div><div class="band-title">Social Function</div><div class="band-sub">Why We Write Descriptive Text</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="two-col">
+          <div class="col-card">
+            <div class="col-head">🌿 We Describe…</div>
+            <ul>
+              <li>A <strong>place</strong> — beach, school, city</li>
+              <li>A <strong>person</strong> — best friend, idol</li>
+              <li>An <strong>animal</strong> — pet, wild animal</li>
+              <li>An <strong>object</strong> — food, building, thing</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="col-head">🌸 To Achieve…</div>
+            <ul>
+              <li>Share <strong>vivid impressions</strong></li>
+              <li>Help readers <strong>visualize</strong> clearly</li>
+              <li>Create <strong>emotional connection</strong></li>
+              <li>Provide <strong>specific information</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="example-strip">
+          <div class="ex-label">✦ Real World Examples</div>
+          Travel blogs · Tourist brochures · Animal encyclopedias · Product descriptions · School profiles
+        </div>
+        <div class="tag-row">
+          <span class="tag tag-green">🌴 Nature</span>
+          <span class="tag tag-green">🏛 Places</span>
+          <span class="tag tag-gold">🦎 Animals</span>
+          <span class="tag tag-gold">🍜 Food</span>
+          <span class="tag tag-rose">👩 People</span>
+          <span class="tag tag-rose">🏫 School</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 3 — Structure ══ -->
+    <div class="slide slide-content" data-index="3">
+      <div class="slide-band">
+        <div class="band-num">03</div>
+        <div><div class="band-title">Text Structure</div><div class="band-sub">Identification → Description</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="struct-diagram">
+          <div class="struct-box id-box">
+            <div class="sb-icon">🌱</div>
+            <div class="sb-name">Identification</div>
+            <div class="sb-desc">Introduces and names the object. Tells <em>what</em> it is and <em>where</em> it can be found.</div>
+          </div>
+          <div class="struct-arrow">→</div>
+          <div class="struct-box desc-box">
+            <div class="sb-icon">🌿</div>
+            <div class="sb-name">Description</div>
+            <div class="sb-desc">Explains characteristics, appearance, qualities, and features in detail.</div>
+          </div>
+        </div>
+        <div class="text-example">
+          <strong style="color:var(--moss)">Komodo Dragon</strong> — Structure Example<br><br>
+          <em>"The Komodo dragon is the largest species of lizard found in Indonesia."</em>
+          <span class="bracket">Identification</span><br><br>
+          <em>"This reptile has a large muscular body, rough skin covered with hard scales, strong legs, and sharp claws."</em>
+          <span class="bracket gold">Description</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 4 — Language Features ══ -->
+    <div class="slide slide-content" data-index="4">
+      <div class="slide-band">
+        <div class="band-num">04</div>
+        <div><div class="band-title">Language Features</div><div class="band-sub">How Descriptive Texts Are Written</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="point-list">
+          <div class="point">
+            <div class="point-icon">⏱</div>
+            <div>
+              <strong>Simple Present Tense</strong>
+              Used for general facts and permanent characteristics.<br>
+              <span style="font-size:.8rem;color:var(--sage)">✦ The beach <em>has</em> white sand. &nbsp;·&nbsp; The dragon <em>lives</em> in Indonesia.</span>
+            </div>
+          </div>
+          <div class="point">
+            <div class="point-icon">🎨</div>
+            <div>
+              <strong>Adjectives</strong>
+              Describe size, colour, shape, texture, quality.<br>
+              <span style="font-size:.8rem;color:var(--sage)">✦ <em>large · rough · beautiful · soft · fragrant · tall · clear · calm</em></span>
+            </div>
+          </div>
+          <div class="point">
+            <div class="point-icon">🔗</div>
+            <div>
+              <strong>Relating Verbs (be / have)</strong>
+              Connect subject to its description.<br>
+              <span style="font-size:.8rem;color:var(--sage)">✦ The library <em>is</em> comfortable. &nbsp;·&nbsp; It <em>has</em> good lighting.</span>
+            </div>
+          </div>
+          <div class="point">
+            <div class="point-icon">📍</div>
+            <div>
+              <strong>Specific Nouns</strong>
+              Refer to the exact subject, not general things.<br>
+              <span style="font-size:.8rem;color:var(--sage)">✦ <em>Parangtritis Beach</em> (not "a beach") &nbsp;·&nbsp; <em>Komodo Island</em></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 5 — Adjectives Deep Dive ══ -->
+    <div class="slide slide-content" data-index="5">
+      <div class="slide-band">
+        <div class="band-num">05</div>
+        <div><div class="band-title">Adjectives in Focus</div><div class="band-sub">The Heart of Descriptive Writing</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="def-box">
+          Adjectives make descriptions come alive. Without them, descriptive text is just a list of facts.
+          They describe <strong>size · colour · shape · texture · quality · character</strong>.
+        </div>
+        <div class="two-col">
+          <div class="col-card">
+            <div class="col-head">📏 Size & Shape</div>
+            <ul>
+              <li>tall · large · wide · long</li>
+              <li>small · narrow · short · huge</li>
+              <li>round · flat · deep · thick</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="col-head">🎨 Colour & Texture</div>
+            <ul>
+              <li>dark · bright · golden · pale</li>
+              <li>soft · rough · smooth · hard</li>
+              <li>clear · cloudy · shiny · dull</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="col-head">✨ Quality</div>
+            <ul>
+              <li>beautiful · stunning · calm</li>
+              <li>comfortable · pleasant · fresh</li>
+              <li>fragrant · peaceful · popular</li>
+            </ul>
+          </div>
+          <div class="col-card">
+            <div class="col-head">💪 Character</div>
+            <ul>
+              <li>dangerous · powerful · strong</li>
+              <li>unique · fascinating · famous</li>
+              <li>muscular · sharp · important</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 6 — Example Analysis ══ -->
+    <div class="slide slide-content" data-index="6">
+      <div class="slide-band">
+        <div class="band-num">06</div>
+        <div><div class="band-title">Text Analysis</div><div class="band-sub">Parangtritis Beach — Full Breakdown</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="text-example" style="font-size:.82rem;line-height:2">
+          <em style="color:var(--moss)">"Parangtritis Beach</em> is one of the <em style="color:var(--amber)">most popular</em> tourist destinations in Yogyakarta.
+          It is located about 27 kilometers <em style="color:var(--amber)">south</em> of the city."
+          <span class="bracket">Identification</span><br><br>
+          <em>"The beach has <em style="color:var(--amber)">wide</em> sandy shores and <em style="color:var(--amber)">strong</em> ocean waves.
+          The sand is <em style="color:var(--amber)">dark</em> but very <em style="color:var(--amber)">soft</em>, and the sea breeze feels <em style="color:var(--amber)">fresh</em> and <em style="color:var(--amber)">cool</em>.
+          During the afternoon, the sunset view is especially <em style="color:var(--amber)">stunning</em>."</em>
+          <span class="bracket gold">Description</span>
+        </div>
+        <div class="tag-row" style="margin-top:.3rem">
+          <span class="tag tag-gold">🌿 Adjectives highlighted</span>
+          <span class="tag tag-green">⏱ Simple Present Tense used throughout</span>
+          <span class="tag tag-rose">📍 Specific noun: Parangtritis Beach</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 7 — Quick Summary Table ══ -->
+    <div class="slide slide-content" data-index="7">
+      <div class="slide-band">
+        <div class="band-num">07</div>
+        <div><div class="band-title">Quick Summary</div><div class="band-sub">Everything at a Glance</div></div>
+      </div>
+      <div class="slide-body">
+        <table class="sum-table">
+          <thead>
+            <tr><th>Aspect</th><th>Detail</th><th>Example</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Definition</strong></td>
+              <td>Describes a specific object clearly</td>
+              <td><span class="td-tag">person / place / animal / thing</span></td>
+            </tr>
+            <tr>
+              <td><strong>Purpose</strong></td>
+              <td>Help reader imagine the subject</td>
+              <td><span class="td-tag">vivid picture in words</span></td>
+            </tr>
+            <tr>
+              <td><strong>Structure 1</strong></td>
+              <td>Identification — introduces object</td>
+              <td><span class="td-tag">"The Komodo dragon is…"</span></td>
+            </tr>
+            <tr>
+              <td><strong>Structure 2</strong></td>
+              <td>Description — characteristics</td>
+              <td><span class="td-tag">"It has rough scales…"</span></td>
+            </tr>
+            <tr>
+              <td><strong>Tense</strong></td>
+              <td>Simple Present Tense</td>
+              <td><span class="td-tag">is · has · feels · looks</span></td>
+            </tr>
+            <tr>
+              <td><strong>Key Words</strong></td>
+              <td>Adjectives describing qualities</td>
+              <td><span class="td-tag">large · soft · stunning · calm</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="example-strip" style="margin-top:.4rem">
+          <div class="ex-label">✦ Remember for the exam</div>
+          Identification always comes <strong>first</strong>. Description gives <strong>details</strong>. Always use <strong>Simple Present Tense</strong> + rich <strong>adjectives</strong>.
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 8 — Tips for Writing ══ -->
+    <div class="slide slide-content" data-index="8">
+      <div class="slide-band">
+        <div class="band-num">08</div>
+        <div><div class="band-title">Writing Tips</div><div class="band-sub">For Your Exam & LKPD Writing Task</div></div>
+      </div>
+      <div class="slide-body">
+        <div class="point-list">
+          <div class="point">
+            <div class="point-icon">1️⃣</div>
+            <div><strong>Choose ONE specific object</strong>Don't describe "beaches in general" — describe <em>Parangtritis Beach</em> specifically.</div>
+          </div>
+          <div class="point">
+            <div class="point-icon">2️⃣</div>
+            <div><strong>Start with Identification</strong>Name and locate your object in the first sentence. Example: <em>"My school library is located on the second floor."</em></div>
+          </div>
+          <div class="point">
+            <div class="point-icon">3️⃣</div>
+            <div><strong>Use at least 3 adjectives</strong>Make your description vivid: size + texture + quality. Example: <em>large, clean, and comfortable.</em></div>
+          </div>
+          <div class="point">
+            <div class="point-icon">4️⃣</div>
+            <div><strong>Stick to Simple Present Tense</strong>Use: <em>is · are · has · have · feels · looks · smells · sounds</em>. Avoid past tense!</div>
+          </div>
+          <div class="point">
+            <div class="point-icon">5️⃣</div>
+            <div><strong>Write 4–5 sentences minimum</strong>Identification → Physical appearance → Atmosphere or use → Closing impression.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SLIDE 9 — END ══ -->
+    <div class="slide slide-end" data-index="9">
+      <div class="floral-corner tl">🌿</div>
+      <div class="floral-corner br">🌺</div>
+      <div class="end-icon">🌸</div>
+      <h2>You're Ready, Scholar!</h2>
+      <p>Review complete · Now open your LKPD and apply what you know</p>
+      <div class="gold-strip">Purpose · Structure · Language Features · Adjectives · Present Tense</div>
+      <p style="margin-top:1.2rem;color:rgba(255,255,255,.4);font-size:.75rem">Good luck on your Final Exam 🌿</p>
+    </div>
+
+  </div><!-- /slide-wrapper -->
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <button class="ctrl-btn" id="prevBtn" onclick="changeSlide(-1)" disabled>←</button>
+    <div class="dot-track" id="dotTrack"></div>
+    <div class="slide-counter" id="slideCounter">1 / 10</div>
+    <button class="ctrl-btn" id="nextBtn" onclick="changeSlide(1)">→</button>
+  </div>
+
+  <div class="key-hint">← → arrow keys to navigate</div>
+
+</div><!-- /stage -->
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;
+let current=0,animating=false;
+
+// build dots
+const dotTrack=document.getElementById('dotTrack');
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  dotTrack.appendChild(d);
+});
+
+function updateUI(){
+  document.getElementById('slideCounter').textContent=`${current+1} / ${total}`;
+  document.getElementById('prevBtn').disabled=current===0;
+  document.getElementById('nextBtn').disabled=current===total-1;
+  document.querySelectorAll('.dot').forEach((d,i)=>{
+    d.classList.toggle('active',i===current);
+  });
+}
+
+function goTo(n){
+  if(animating||n===current||n<0||n>=total)return;
+  animating=true;
+  const dir=n>current?1:-1;
+  const from=slides[current];
+  const to=slides[n];
+  from.classList.remove('active');
+  from.classList.add(dir>0?'exit-left':'');
+  to.style.transform=`translateX(${dir*60}px) scale(.97)`;
+  to.style.opacity='0';
+  to.classList.add('active');
+  requestAnimationFrame(()=>{
+    requestAnimationFrame(()=>{
+      to.style.transform='';to.style.opacity='';
+    });
+  });
+  setTimeout(()=>{
+    from.classList.remove('exit-left');
+    from.style.transform='';from.style.opacity='';
+    current=n;updateUI();animating=false;
+  },520);
+}
+
+function changeSlide(d){goTo(current+d)}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown')changeSlide(1);
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp')changeSlide(-1);
+});
+
+// swipe support
+let touchX=0;
+document.querySelector('.slide-wrapper').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true});
+document.querySelector('.slide-wrapper').addEventListener('touchend',e=>{
+  const dx=e.changedTouches[0].clientX-touchX;
+  if(Math.abs(dx)>50)changeSlide(dx<0?1:-1);
+},{passive:true});
+
+updateUI();
+</script>
+</body>
+</html>
