@@ -48,7 +48,7 @@ body{font-family:'Jost',sans-serif;color:var(--ink)}
   display:flex;flex-direction:column;
 }
 .slide.active{opacity:1;transform:translateX(0) scale(1);pointer-events:all}
-.slide.exit-left{opacity:0;transform:translateX(-60px) scale(.97)}
+
 
 /* slide inner decoration */
 .slide::before{
@@ -674,21 +674,44 @@ function goTo(n){
   const dir=n>current?1:-1;
   const from=slides[current];
   const to=slides[n];
-  from.classList.remove('active');
-  from.classList.add(dir>0?'exit-left':'');
-  to.style.transform=`translateX(${dir*60}px) scale(.97)`;
+
+  // position the incoming slide off-screen (no transition yet)
+  to.style.transition='none';
   to.style.opacity='0';
+  to.style.transform=`translateX(${dir*60}px) scale(.97)`;
+  to.style.pointerEvents='none';
+
+  // force reflow so the above styles apply instantly
+  to.offsetHeight;
+
+  // now re-enable transition and animate both slides simultaneously
+  from.style.transition='opacity .45s ease, transform .45s ease';
+  to.style.transition='opacity .45s ease, transform .45s ease';
+
+  // slide FROM out
+  from.style.opacity='0';
+  from.style.transform=`translateX(${-dir*60}px) scale(.97)`;
+
+  // slide TO in
+  to.style.opacity='1';
+  to.style.transform='translateX(0) scale(1)';
   to.classList.add('active');
-  requestAnimationFrame(()=>{
-    requestAnimationFrame(()=>{
-      to.style.transform='';to.style.opacity='';
-    });
-  });
+
   setTimeout(()=>{
-    from.classList.remove('exit-left');
-    from.style.transform='';from.style.opacity='';
-    current=n;updateUI();animating=false;
-  },520);
+    // clean up FROM slide
+    from.classList.remove('active');
+    from.style.transition='';
+    from.style.opacity='';
+    from.style.transform='';
+    // clean up TO slide (hand back to CSS .active rule)
+    to.style.transition='';
+    to.style.opacity='';
+    to.style.transform='';
+    to.style.pointerEvents='';
+    current=n;
+    updateUI();
+    animating=false;
+  },480);
 }
 
 function changeSlide(d){goTo(current+d)}
